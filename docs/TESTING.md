@@ -1,37 +1,44 @@
 # Testing Guide — GharKaHisab
 
-## Milestone 1 Verification Commands
+## Automated Unit Tests (Executed Locally)
 
-1. **TypeScript Check**
-   ```bash
-   npx tsc --noEmit
-   ```
+```bash
+npm test
+```
 
-2. **ESLint Check**
-   ```bash
-   npm run lint
-   ```
+Tests in `lib/__tests__/validations-and-tokens.test.ts` cover:
+- Email normalization & validation
+- Password length & confirmation matching
+- Family role (`father`, `mother`, `son`) and parent-invitable role validation
+- Household name validation
+- Cryptographic invitation token generation, SHA-256 hashing, and token format validation
+- Invitation expiry & effective status transitions (`pending`, `accepted`, `expired`, `revoked`)
+- Open-redirect protection (`getSafeRedirectPath`)
 
-3. **Production Build**
-   ```bash
-   npm run build
-   ```
+## Static Analysis & Build Checks
 
-4. **Local Development Server**
-   ```bash
-   npm run dev
-   ```
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```
 
-## Route Checklist
+## Database & RLS Tests (`pgTAP`)
 
-Verify all prepared routes load cleanly:
-- `/` (redirects to `/dashboard`)
-- `/login`
-- `/dashboard`
-- `/received`
-- `/expenses`
-- `/confirmations`
-- `/transactions`
-- `/reports`
-- `/family`
-- `/settings`
+`supabase/tests/01_rls_and_invitations.sql` covers:
+- Profile creation trigger on `auth.users`
+- Son creating household and receiving `owner` role
+- Son inviting Father and Mother
+- Father & Mother accepting invitations and sharing the same household
+- Rejection of token reuse, wrong email acceptance, unauthorized invitations, and self-promotion
+- Isolation from unrelated authenticated users
+
+Run with `supabase test db` when Docker and the Supabase CLI are available locally.
+
+## Live Integration Checklist (Requires Configured Supabase Project)
+
+With `.env.local` configured and migrations applied:
+1. Son signs up, verifies email, signs in, and creates household on `/onboarding`.
+2. Son invites Father and Mother on `/family`.
+3. Father and Mother open their `/invite/accept?token=...` links, register/sign in with matching emails, and join the household.
+4. Verify an unrelated user cannot read household data or accept a parent's invitation.

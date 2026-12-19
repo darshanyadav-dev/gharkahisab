@@ -1,105 +1,85 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Lock } from "lucide-react";
-import { BrandLogo } from "@/components/layout/brand-logo";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { StatusBadge } from "@/components/ui/status-badge";
+import { AuthCardShell } from "@/components/auth/auth-card-shell";
+import { LoginForm } from "@/components/auth/login-form";
+import { Skeleton } from "@/components/ui/skeleton";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getSafeRedirectPath } from "@/lib/utils/redirect";
 
 export const metadata: Metadata = {
   title: "Sign In",
 };
 
-export default function LoginPage() {
+interface LoginPageProps {
+  searchParams: Promise<{ next?: string; setup?: string; error?: string }>;
+}
+
+async function LoginContent({ searchParams }: LoginPageProps) {
+  const params = await searchParams;
+  const supabaseConfigured = isSupabaseConfigured();
+  const nextPath = params.next
+    ? getSafeRedirectPath(params.next, "/dashboard")
+    : undefined;
+
+  const signupHref = nextPath
+    ? `/signup?next=${encodeURIComponent(nextPath)}`
+    : "/signup";
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex justify-center">
-          <BrandLogo href="/dashboard" />
+    <AuthCardShell
+      title="Welcome Back"
+      description="Sign in with your own family account to open GharKaHisab."
+      supabaseConfigured={supabaseConfigured}
+      setupNotice={params.setup === "missing"}
+      footer={
+        <p className="text-center text-sm text-muted-foreground">
+          New to GharKaHisab?{" "}
+          <Link
+            href={signupHref}
+            className="font-semibold text-primary hover:underline"
+          >
+            Create Account
+          </Link>
+        </p>
+      }
+    >
+      {params.error === "auth_callback_failed" && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
+        >
+          We could not verify that link. Please try signing in or request a new
+          link.
         </div>
+      )}
+      {params.error === "verify_email" && (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900"
+        >
+          Please verify your email address using the link sent to your inbox
+          before continuing.
+        </div>
+      )}
+      <LoginForm
+        nextPath={nextPath}
+        supabaseConfigured={supabaseConfigured}
+      />
+    </AuthCardShell>
+  );
+}
 
-        <Card className="border-border bg-card shadow-sm">
-          <CardHeader className="space-y-2 text-center">
-            <div className="flex justify-center">
-              <StatusBadge label="Milestone 1 UI Placeholder" tone="info" />
-            </div>
-            <CardTitle className="text-2xl font-bold text-foreground">
-              Family Sign In
-            </CardTitle>
-            <CardDescription className="text-sm text-muted-foreground">
-              Individual authentication for Father, Mother, and Son will be
-              enabled in a future milestone.
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-medium">
-                Email Address
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="name@example.com"
-                disabled
-                className="h-11 bg-muted/40 text-base"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-medium">
-                Password
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                disabled
-                className="h-11 bg-muted/40 text-base"
-              />
-            </div>
-
-            <div className="rounded-xl border border-border bg-secondary/40 p-3.5 text-xs leading-relaxed text-muted-foreground">
-              <div className="mb-1 flex items-center gap-1.5 font-semibold text-foreground">
-                <Lock className="size-3.5 text-primary" aria-hidden="true" />
-                Project Foundation Only
-              </div>
-              This feature will be available in a later development milestone.
-              No credentials are collected or stored yet.
-            </div>
-          </CardContent>
-
-          <CardFooter className="flex flex-col gap-3">
-            <Button
-              type="button"
-              disabled
-              size="lg"
-              className="min-h-11 w-full text-base"
-            >
-              Sign In (Coming Soon)
-            </Button>
-
-            <Button
-              render={<Link href="/dashboard" />}
-              variant="ghost"
-              size="lg"
-              className="min-h-11 w-full text-sm text-muted-foreground"
-            >
-              <ArrowLeft className="mr-1.5 size-4" aria-hidden="true" />
-              Back to Home
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
-    </div>
+export default function LoginPage({ searchParams }: LoginPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-background p-4">
+          <Skeleton className="h-96 w-full max-w-md rounded-2xl" />
+        </div>
+      }
+    >
+      <LoginContent searchParams={searchParams} />
+    </Suspense>
   );
 }

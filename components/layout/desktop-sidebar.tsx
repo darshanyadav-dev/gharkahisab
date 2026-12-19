@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogIn } from "lucide-react";
+import { LogOut } from "lucide-react";
+import { signOut } from "@/lib/auth/actions";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { NavIcon } from "@/components/layout/nav-icon";
 import { APP_NAVIGATION } from "@/lib/navigation";
@@ -43,13 +44,15 @@ export function DesktopSidebar() {
       </nav>
 
       <div className="border-t border-sidebar-border p-3">
-        <Link
-          href="/login"
-          className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-        >
-          <LogIn className="size-5 shrink-0" aria-hidden="true" />
-          <span>Sign In Screen</span>
-        </Link>
+        <form action={signOut}>
+          <button
+            type="submit"
+            className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+          >
+            <LogOut className="size-5 shrink-0" aria-hidden="true" />
+            <span>Sign Out</span>
+          </button>
+        </form>
       </div>
     </aside>
   );

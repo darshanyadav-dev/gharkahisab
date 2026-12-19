@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogIn, Menu, X } from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
+import { signOut } from "@/lib/auth/actions";
 import { NavIcon } from "@/components/layout/nav-icon";
 import { APP_NAVIGATION } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -78,14 +79,15 @@ export function MobileBottomNav() {
                 </Link>
               );
             })}
-            <Link
-              href="/login"
-              onClick={() => setMoreOpen(false)}
-              className="col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <LogIn className="size-4 shrink-0" aria-hidden="true" />
-              <span>Sign In Screen</span>
-            </Link>
+            <form action={signOut} className="col-span-2">
+              <button
+                type="submit"
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <LogOut className="size-4 shrink-0" aria-hidden="true" />
+                <span>Sign Out</span>
+              </button>
+            </form>
           </div>
         </div>
       )}

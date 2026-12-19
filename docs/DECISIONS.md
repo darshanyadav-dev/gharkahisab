@@ -1,21 +1,21 @@
 # Technical Decisions — GharKaHisab
 
-## 1. App Router `(app)` Route Group
+## 1. Next.js 16 `proxy.ts` + Server-Side Membership Guard
 
-- **Decision:** Group the 8 main application pages under `app/(app)/` with a shared `AppShell` layout while keeping `/login` standalone.
-- **Rationale:** Keeps URLs clean (`/dashboard`, `/expenses`, etc.) while giving `/login` a focused layout without navigation chrome.
+- **Decision:** Perform session refresh (`supabase.auth.getClaims()`) and optimistic route redirects in `proxy.ts`, and enforce verified email + household membership in `app/(app)/layout.tsx` and `app/onboarding/page.tsx`.
+- **Rationale:** Matches Next.js 16 `proxy.ts` best practices while ensuring every protected page is guarded on the server.
 
-## 2. Mobile Bottom Navigation with Accessible `More` Menu
+## 2. Non-Recursive RLS via `private` Schema Helpers
 
-- **Decision:** Show the 4 primary daily sections (`Home`, `Received`, `Expenses`, `Confirm`) directly in the mobile bottom bar and place the remaining sections (`Transactions`, `Reports`, `Family`, `Settings`) plus `Sign In Screen` in a `More` drawer.
-- **Rationale:** Preserves large, parent-friendly tap targets on mobile screens without crowding 8 items into a single bottom bar.
+- **Decision:** Isolate `is_household_member`, `is_household_admin`, and `shares_household_with` in an unexposed `private` schema (`REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated`) with `SET search_path = ''`.
+- **Rationale:** Avoids PostgreSQL infinite recursion when RLS policies on `household_members` or `profiles` check household membership.
 
-## 3. Warm Household Notebook Palette
+## 3. Hashed Single-Use Invitations + Atomic RPC Acceptance
 
-- **Decision:** Deep forest green (`#1b4d3e`) primary on warm off-white (`#faf8f5`) with clean white cards and soft sage green (`#eef5f0`) secondary surfaces.
-- **Rationale:** Feels welcoming, trustworthy, and familiar for non-technical family members rather than a cold banking terminal.
+- **Decision:** Store only SHA-256 digests (`token_hash`) in `household_invitations`, exclude `token_hash` from `authenticated` `SELECT` column grants, and process acceptance in `public.accept_household_invitation` with `FOR UPDATE` row locking.
+- **Rationale:** Prevents token exposure, blocks race-condition reuse, and enforces recipient email matching, expiry, and revocation atomically in PostgreSQL.
 
-## 4. Supabase SSR Preparation Without Premature Auth or Tables
+## 4. Hybrid Invitation Delivery (Supabase Admin Email + Copyable Link)
 
-- **Decision:** Provide `lib/supabase/client.ts`, `lib/supabase/server.ts`, and `.env.example` using `@supabase/ssr` without creating auth flows or database tables in Milestone 1.
-- **Rationale:** Establishes clean boundaries for Milestone 1 while preparing the exact client/server patterns needed for Milestone 2.
+- **Decision:** When `SUPABASE_SERVICE_ROLE_KEY` is configured on the server, dispatch an email invite via `auth.admin.inviteUserByEmail` and always return the secure `/invite/accept?token=...` link with an honest delivery status message.
+- **Rationale:** Supports real SMTP email delivery in production while remaining transparent and testable when SMTP is not yet configured.

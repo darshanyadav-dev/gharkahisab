@@ -18,6 +18,14 @@ import {
 } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { FAMILY_ROLE_LABELS } from "@/lib/validations/household";
+import type { FamilyRole } from "@/types";
+
+interface FoundationOverviewProps {
+  householdName?: string;
+  userRole?: FamilyRole;
+  memberName?: string;
+}
 
 const householdSections = [
   {
@@ -26,7 +34,7 @@ const householdSections = [
       "Track cash and digital money given and received between family members.",
     href: "/received",
     icon: HandCoins,
-    badge: "Prepared",
+    badge: "Milestone 4",
   },
   {
     title: "Expenses",
@@ -34,7 +42,7 @@ const householdSections = [
       "Record everyday household spending with clear notes and receipts.",
     href: "/expenses",
     icon: Receipt,
-    badge: "Prepared",
+    badge: "Milestone 5",
   },
   {
     title: "Confirmations",
@@ -42,56 +50,62 @@ const householdSections = [
       "Confirm money handovers so both giver and receiver have a shared record.",
     href: "/confirmations",
     icon: CheckCheck,
-    badge: "Prepared",
+    badge: "Milestone 4",
   },
   {
     title: "Family",
     description:
-      "Manage household participation for Father, Mother, and Son.",
+      "View family members and manage invitations for Father, Mother, and Son.",
     href: "/family",
     icon: Users,
-    badge: "Prepared",
+    badge: "Active",
   },
 ];
 
-export function FoundationOverview() {
+export function FoundationOverview({
+  householdName,
+  userRole,
+  memberName,
+}: FoundationOverviewProps) {
   return (
     <div className="space-y-6">
       <Card className="border-primary/20 bg-secondary/50 shadow-xs">
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <StatusBadge label="Milestone 1: Foundation" tone="info" />
+            <StatusBadge
+              label={userRole ? FAMILY_ROLE_LABELS[userRole] : "Family Member"}
+              tone="info"
+            />
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
               <ShieldCheck className="size-4" aria-hidden="true" />
               Shared Household Transparency
             </span>
           </div>
           <CardTitle className="mt-2 text-xl text-foreground sm:text-2xl">
-            Welcome to GharKaHisab
+            {memberName ? `Welcome, ${memberName}` : "Welcome to GharKaHisab"}
           </CardTitle>
           <CardDescription className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            GharKaHisab is a simple, shared household finance notebook for Father,
-            Mother, and Son. It keeps transparent records of money received,
-            cash and digital transfers, handover confirmations, and household
-            expenses.
+            {householdName
+              ? `You are viewing ${householdName}'s shared household notebook. Live balances and handover tracking will appear in Milestone 3+.`
+              : "Your shared household finance notebook is ready."}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-3 pt-1">
           <Button
-            render={<Link href="/login" />}
+            render={<Link href="/family" />}
             size="lg"
             className="min-h-11 px-5 text-base"
           >
-            Preview Sign In Screen
+            Manage Family & Invites
             <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
           </Button>
           <Button
-            render={<Link href="/family" />}
+            render={<Link href="/settings" />}
             variant="outline"
             size="lg"
             className="min-h-11 bg-card px-5 text-base"
           >
-            Explore Family Section
+            Account Settings
           </Button>
         </CardContent>
       </Card>
@@ -101,7 +115,7 @@ export function FoundationOverview() {
           id="sections-heading"
           className="text-base font-semibold text-foreground sm:text-lg"
         >
-          Prepared Sections
+          Household Sections
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {householdSections.map((item) => {
@@ -117,7 +131,10 @@ export function FoundationOverview() {
                     <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
                       <Icon className="size-5" aria-hidden="true" />
                     </div>
-                    <StatusBadge label={item.badge} tone="neutral" />
+                    <StatusBadge
+                      label={item.badge}
+                      tone={item.badge === "Active" ? "success" : "neutral"}
+                    />
                   </CardHeader>
                   <CardContent className="space-y-1">
                     <div className="flex items-center justify-between">
@@ -149,9 +166,9 @@ export function FoundationOverview() {
         </h2>
         <EmptyState
           icon={Wallet}
-          milestoneLabel="Upcoming Milestones"
+          milestoneLabel="Available in Milestone 3"
           title="No financial records connected yet"
-          description="This feature will be available in a later development milestone. Live household balances, handover confirmations, and transaction history will appear here once backend modules are connected."
+          description="This feature will be available in a later development milestone. Live household balances, handover confirmations, and transaction history will appear here once financial modules are connected."
         />
       </section>
     </div>
