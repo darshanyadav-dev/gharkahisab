@@ -1,6 +1,6 @@
-# GharKaHisab
+# Bahi
 
-GharKaHisab is a shared household finance management application designed for three family members (**Father**, **Mother**, and **Son**) to keep transparent records of money received, cash and digital transfers, handover confirmations, household expenses, balances, and financial reports.
+Bahi is a shared household finance management application designed for three family members (**Father**, **Mother**, and **Son**) to keep transparent records of money received, cash and digital transfers, handover confirmations, household expenses, balances, and financial reports.
 
 ## Current Status
 
